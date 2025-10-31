@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌦️ Погодный портал Казахстана</title>
+<style>
+/* =================== БАЗОВЫЕ НАСТРОЙКИ =================== */
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI",sans-serif; }
+body {
+  overflow-x:hidden;
+  background: linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  display:flex; flex-direction:column; align-items:center;
+  min-height:100vh;
+  transition: background 3s ease;
+}
+h1,h2,h3 { text-shadow: 0 0 10px rgba(255,255,255,0.4); }
+
+/* =================== АНИМАЦИИ НА ФОНЕ =================== */
+.bg {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  z-index:-1;
+  overflow:hidden;
+}
+.sun {
+  position:absolute;
+  top:80px; right:150px;
+  width:150px; height:150px;
+  background:radial-gradient(circle,#fff176,#fbc02d);
+  border-radius:50%;
+  animation:sunmove 15s ease-in-out infinite alternate;
+}
+@keyframes sunmove {
+  from{ transform:translateY(0);}
+  to{ transform:translateY(25px);}
+}
+.cloud {
+  position:absolute;
+  background:white;
+  border-radius:50px;
+  width:200px; height:60px;
+  top:120px;
+  left:-200px;
+  opacity:0.8;
+  animation:cloudmove 60s linear infinite;
+}
+.cloud::before, .cloud::after {
+  content:'';
+  position:absolute;
+  background:white;
+  border-radius:50%;
+}
+.cloud::before {
+  width:80px; height:80px;
+  top:-20px; left:20px;
+}
+.cloud::after {
+  width:100px; height:100px;
+  top:-30px; right:10px;
+}
+@keyframes cloudmove {
+  0%{left:-250px;}
+  100%{left:120%;}
+}
+.star {
+  position:absolute;
+  width:3px; height:3px;
+  background:white;
+  border-radius:50%;
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,100%{opacity:0.2;}
+  50%{opacity:1;}
+}
+
+/* =================== НАВИГАЦИЯ =================== */
+nav {
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(10px);
+  border-radius:15px;
+  display:flex; flex-wrap:wrap; justify-content:center;
+  width:95%;
+  max-width:1300px;
+  margin-top:20px; margin-bottom:25px;
+}
+nav button {
+  flex:1 1 20%;
+  min-width:130px;
+  padding:14px;
+  background:none;
+  border:none;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:all .3s;
+}
+nav button:hover, nav button.active {
+  background:rgba(255,255,255,0.3);
+}
+
+/* =================== КОНТЕНТ =================== */
+.tab-content {
+  display:none;
+  background:rgba(255,255,255,0.15);
+  border-radius:15px;
+  padding:30px;
+  margin-bottom:40px;
+  width:90%;
+  max-width:1300px;
+  animation:fadein 0.5s ease-in-out;
+}
+.tab-content.active{display:block;}
+@keyframes fadein {
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.city{
+  background:rgba(255,255,255,0.1);
+  border-radius:10px;
+  margin:10px 0;
+  padding:12px 15px;
+  display:flex; justify-content:space-between;
+  align-items:center;
+  transition:background 0.3s;
+}
+.city:hover{background:rgba(255,255,255,0.25);}
+.city-name{font-weight:bold; font-size:1.2em;}
+.weather{display:flex; align-items:center; gap:10px; font-size:1.1em;}
+.info-box {
+  background:rgba(255,255,255,0.1);
+  padding:15px;
+  border-radius:10px;
+  margin:10px 0;
+}
+section h2 {margin-bottom:15px;}
+section p {margin-bottom:10px; line-height:1.6;}
+
+/* =================== КАРТА / ИЗОБРАЖЕНИЯ =================== */
+.map img {
+  width:100%;
+  border-radius:10px;
+  box-shadow:0 0 15px rgba(0,0,0,0.3);
+}
+
+/* =================== ДЕКОР =================== */
+footer {
+  margin-top:auto;
+  padding:20px;
+  text-align:center;
+  font-size:0.9em;
+  opacity:0.8;
+}
+
+/* ===== Дополнительные эффекты ===== */
+.parallax {
+  background-attachment:fixed;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:cover;
+}
+</style>
+</head>
+<body>
+
+<!-- ====== АНИМАЦИОННЫЙ ФОН ====== -->
+<div class="bg">
+  <div class="sun"></div>
+  <div class="cloud"></div>
+  <div class="cloud" style="top:200px;animation-delay:10s;animation-duration:70s;"></div>
+  <!-- Несколько "звёзд" -->
+  <div class="star" style="top:40%;left:10%;animation-delay:2s;"></div>
+  <div class="star" style="top:30%;left:60%;animation-delay:1s;"></div>
+  <div class="star" style="top:70%;left:80%;animation-delay:3s;"></div>
+</div>
+
+<header>
+  <h1>🌦️ Погодный портал Казахстана</h1>
+  <p style="opacity:0.9;">Подробный прогноз, факты и вдохновение от природы нашей страны</p>
+</header>
+
+<nav>
+  <button class="active" onclick="openTab('today')">Сегодня</button>
+  <button onclick="openTab('tomorrow')">Завтра</button>
+  <button onclick="openTab('3days')">3 дня</button>
+  <button onclick="openTab('week')">Неделя</button>
+  <button onclick="openTab('2weeks')">2 недели</button>
+  <button onclick="openTab('map')">Карта</button>
+  <button onclick="openTab('stats')">Статистика</button>
+  <button onclick="openTab('news')">Новости</button>
+  <button onclick="openTab('climate')">Климат</button>
+  <button onclick="openTab('tips')">Советы</button>
+  <button onclick="openTab('travel')">Путешествия</button>
+  <button onclick="openTab('eco')">Экология</button>
+  <button onclick="openTab('history')">История погоды</button>
+  <button onclick="openTab('about')">О нас</button>
+  <button onclick="openTab('contact')">Контакты</button>
+</nav>
+
+<!-- ====== ВКЛАДКИ ====== -->
+<section id="today" class="tab-content active">
+    <h2>Погода сегодня ☀️</h2>
+    <p>Сегодня погода в Казахстане будет разнообразной. На юге — солнечно и тепло, до +28°C, северные регионы будут прохладнее с переменной облачностью и лёгким ветром до 5 м/с. В центре страны местами возможны кратковременные осадки, температура около +20°C. Влажность варьируется от 35% на юге до 60% на севере, создавая комфортные условия для прогулок. Атмосфера насыщена энергией города, что делает день подходящим для активного отдыха и встреч с друзьями. Не забывайте о солнцезащитных очках, лёгкой одежде и питьевой воде, особенно если планируете находиться на улице продолжительное время. Сегодня отличный день, чтобы насладиться природой, совершить поездку за город или просто провести время на свежем воздухе.</p>
+  
+    <h3>Почасовой прогноз по городам</h3>
+    <div class="city"><span class="city-name">Алматы</span><span class="weather">08:00 🌤 +18°C | 10:00 ☀️ +21°C | 12:00 ☀️ +24°C | 14:00 ☀️ +25°C | 16:00 🌤 +24°C | 18:00 🌤 +22°C | 20:00 🌙 +19°C</span></div>
+    <div class="city"><span class="city-name">Астана</span><span class="weather">08:00 🌫 +14°C | 10:00 🌤 +16°C | 12:00 🌤 +18°C | 14:00 🌤 +19°C | 16:00 🌤 +18°C | 18:00 ☁️ +16°C | 20:00 🌙 +14°C</span></div>
+    <div class="city"><span class="city-name">Шымкент</span><span class="weather">08:00 🌤 +20°C | 10:00 ☀️ +23°C | 12:00 ☀️ +26°C | 14:00 ☀️ +28°C | 16:00 ☀️ +27°C | 18:00 🌤 +25°C | 20:00 🌙 +22°C</span></div>
+    <div class="city"><span class="city-name">Караганда</span><span class="weather">08:00 🌫 +12°C | 10:00 🌤 +14°C | 12:00 🌤 +16°C | 14:00 🌤 +17°C | 16:00 🌤 +16°C | 18:00 ☁️ +14°C | 20:00 🌙 +12°C</span></div>
+    <div class="city"><span class="city-name">Костанай</span><span class="weather">08:00 🌫 +10°C | 10:00 🌤 +13°C | 12:00 🌤 +15°C | 14:00 🌤 +16°C | 16:00 🌤 +15°C | 18:00 ☁️ +13°C | 20:00 🌙 +11°C</span></div>
+    <div class="city"><span class="city-name">Павлодар</span><span class="weather">08:00 🌫 +11°C | 10:00 🌤 +14°C | 12:00 🌤 +16°C | 14:00 🌤 +17°C | 16:00 🌤 +16°C | 18:00 ☁️ +14°C | 20:00 🌙 +12°C</span></div>
+    <div class="city"><span class="city-name">Усть-Каменогорск</span><span class="weather">08:00 🌤 +13°C | 10:00 🌤 +16°C | 12:00 ☀️ +18°C | 14:00 ☀️ +20°C | 16:00 🌤 +19°C | 18:00 🌤 +17°C | 20:00 🌙 +14°C</span></div>
+    <div class="city"><span class="city-name">Актобе</span><span class="weather">08:00 🌤 +15°C | 10:00 ☀️ +18°C | 12:00 ☀️ +21°C | 14:00 ☀️ +22°C | 16:00 🌤 +21°C | 18:00 🌤 +19°C | 20:00 🌙 +16°C</span></div>
+    <div class="city"><span class="city-name">Тараз</span><span class="weather">08:00 🌤 +19°C | 10:00 ☀️ +22°C | 12:00 ☀️ +25°C | 14:00 ☀️ +26°C | 16:00 🌤 +25°C | 18:00 🌤 +23°C | 20:00 🌙 +20°C</span></div>
+    <div class="city"><span class="city-name">Атырау</span><span class="weather">08:00 🌤 +17°C | 10:00 ☀️ +20°C | 12:00 ☀️ +23°C | 14:00 ☀️ +24°C | 16:00 🌤 +23°C | 18:00 🌤 +21°C | 20:00 🌙 +18°C</span></div>
+  
+    <div class="info-box">🌅 Время восхода: 07:25 | 🌇 Закат: 18:41 | 💨 Ветер: 2–5 м/с | 💧 Влажность: 35–60%</div>
+  </section>
+  
+
+<section id="tomorrow" class="tab-content">
+  <h2>Завтра 🌤️</h2>
+  <p>Небольшое похолодание и дожди на севере. Юг по-прежнему тёплый.</p>
+  <ul>
+    <li>Астана — дождь, +16°C</li>
+    <li>Алматы — облачно, +22°C</li>
+    <li>Шымкент — ясно, +27°C</li>
+  </ul>
+</section>
+
+<section id="3days" class="tab-content">
+  <h2>Прогноз на 3 дня 🌦️</h2>
+  <p>Местами дожди, местами жара — осень в самом расцвете красок.</p>
+  <div class="info-box">Средняя температура по стране: +19°C</div>
+</section>
+
+<section id="week" class="tab-content">
+  <h2>Прогноз на неделю 🌈</h2>
+  <p>Погода будет постепенно охлаждаться. На юге — до +25°C, в центре — около +18°C, на севере — +14°C.</p>
+</section>
+
+<section id="2weeks" class="tab-content">
+  <h2>Прогноз на 2 недели 📅</h2>
+  <p>Возможны первые заморозки в северных областях. В южных — всё ещё комфортная температура.</p>
+</section>
+
+<section id="map" class="tab-content">
+  <h2>Интерактивная карта Казахстана 🗺️</h2>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Kazakhstan_relief_location_map.jpg/900px-Kazakhstan_relief_location_map.jpg" alt="Карта Казахстана">
+  <p>На карте отображаются основные города и климатические зоны.</p>
+</section>
+
+<section id="stats" class="tab-content">
+  <h2>Статистика 🌡️</h2>
+  <p>Средние показатели температуры и влажности за месяц:</p>
+  <div class="info-box">Средняя температура: +19°C</div>
+  <div class="info-box">Средняя влажность: 57%</div>
+  <div class="info-box">Самый жаркий регион: Кызылорда (+30°C)</div>
+</section>
+
+<section id="news" class="tab-content">
+  <h2>Новости погоды 📰</h2>
+  <p>Последние события, связанные с климатом и природой Казахстана:</p>
+  <ul>
+    <li>💨 В Караганде ожидается сильный ветер до 14 м/с.</li>
+    <li>🌧️ В Астане объявлено предупреждение о грозах.</li>
+    <li>☀️ В Алматы установился устойчивый антициклон.</li>
+  </ul>
+</section>
+
+<section id="climate" class="tab-content">
+  <h2>Климат Казахстана 🌍</h2>
+  <p>Казахстан — страна контрастов: от знойных пустынь до заснеженных гор.  
+  На севере — континентальный климат с суровыми зимами,  
+  на юге — сухой и тёплый, с жарким летом.  
+  Среднегодовая температура варьируется от +8°C на севере до +15°C на юге.</p>
+</section>
+
+<section id="tips" class="tab-content">
+  <h2>Советы на день 💡</h2>
+  <ul>
+    <li>☀️ Носите солнцезащитные очки в ясную погоду.</li>
+    <li>🌧️ Приготовьте зонт — осень непредсказуема.</li>
+    <li>💧 Увлажняйте кожу при сухом климате.</li>
+  </ul>
+</section>
+
+<section id="travel" class="tab-content">
+  <h2>Путешествия по Казахстану ✈️</h2>
+  <p>Каждый регион страны уникален. Алматы — горы и озёра, Шымкент — восточный колорит,  
+  Астана — современная архитектура, а Костанай — спокойствие северных равнин.</p>
+</section>
+
+<section id="eco" class="tab-content">
+  <h2>Экология 🌱</h2>
+  <p>Сохранение чистого воздуха и водоёмов — приоритет для будущих поколений.  
+  В последние годы Казахстан активно развивает экологические инициативы и зелёную энергетику.</p>
+</section>
+
+<section id="history" class="tab-content">
+  <h2>История погоды 📜</h2>
+  <p>Интересный факт: самая высокая температура в Казахстане была зафиксирована в Кызылорде — +46°C,  
+  а самая низкая — в Астане — −52°C.</p>
+</section>
+
+<section id="about" class="tab-content">
+  <h2>О нас 💬</h2>
+  <p>Мы создаём современный погодный портал Казахстана — с любовью к природе и точностью прогноза.  
+  Этот сайт — демонстрационный шаблон, который скоро станет частью Django-проекта.</p>
+</section>
+
+<section id="contact" class="tab-content">
+  <h2>Контакты 📞</h2>
+  <p>📧 Почта: info@kazweather.kz  
+  📱 Телефон: +7 (777) 123-45-67  
+  🌍 Адрес: г. Алматы, ул. Абая 123</p>
+</section>
+
+<footer>
+  &copy; 2025 Погодный портал Казахстана | Все данные условные | Сделано с ❤️
+</footer>
+
+<script>
+function openTab(tabId){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
